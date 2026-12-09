@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>death.box – Decrypt (offline)</title>
+<style>
+  :root {
+    --bg: #f6f6f4; --fg: #1b1b1b; --muted: #5e5e5a; --line: #cfcfc8;
+    --field: #ffffff; --accent: #1b1b1b; --accent-fg: #ffffff;
+    --ok: #17652f; --err: #a11d1d;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141414; --fg: #ececea; --muted: #a2a29c; --line: #3a3a37;
+      --field: #1d1d1c; --accent: #ececea; --accent-fg: #141414;
+      --ok: #6fd08c; --err: #ff8a8a;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); color: var(--fg); }
+  body {
+    margin: 0 auto; max-width: 42rem; padding: 2.5rem 1.25rem 4rem;
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  h1 { font-size: 1.5rem; margin: 0 0 .25rem; letter-spacing: -.01em; }
+  p.lead { margin: 0 0 2rem; color: var(--muted); }
+  label { display: block; font-weight: 600; margin: 1.25rem 0 .35rem; }
+  textarea, input {
+    width: 100%; padding: .65rem .75rem; color: var(--fg); background: var(--field);
+    border: 1px solid var(--line); border-radius: 6px; font: inherit;
+  }
+  textarea { min-height: 9rem; resize: vertical; font: 14px/1.4 ui-monospace, Menlo, Consolas, monospace; word-break: break-all; }
+  textarea:focus-visible, input:focus-visible, button:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+  .row { display: flex; gap: .75rem; flex-wrap: wrap; margin-top: 1.25rem; align-items: center; }
+  button {
+    font: inherit; font-weight: 600; padding: .6rem 1.1rem; border-radius: 6px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--accent); color: var(--accent-fg);
+  }
+  button.secondary { background: transparent; color: var(--fg); border-color: var(--line); font-weight: 500; }
+  button:disabled { opacity: .5; cursor: wait; }
+  #status { margin-top: 1.5rem; min-height: 1.5em; }
+  #status.ok { color: var(--ok); }
+  #status.err { color: var(--err); }
+  #out {
+    margin-top: .5rem; padding: 1rem; border: 1px solid var(--line); border-radius: 6px;
+    background: var(--field); white-space: pre-wrap; overflow-wrap: anywhere; display: none;
+  }
+  footer { margin-top: 3rem; color: var(--muted); font-size: .9rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+  code { font: .9em ui-monospace, Menlo, Consolas, monospace; }
+</style>
+</head>
+<body>
+<h1>Decrypt a death.box message</h1>
+<p class="lead">This file runs entirely offline in your browser. No data is sent and no external scripts are loaded.</p>
+
+<label for="memo">Memo (MemoData from the XRPL transaction)</label>
+<textarea id="memo" spellcheck="false" placeholder="Hex string from MemoData, or text in the format death.box:v1:…"></textarea>
+
+<label for="pass">Passphrase</label>
+<input id="pass" type="password" autocomplete="off" spellcheck="false">
+
+<div class="row">
+  <button id="go" type="button">Decrypt</button>
+  <button id="sample" type="button" class="secondary">Load test example</button>
+</div>
+
+<div id="status" role="status" aria-live="polite"></div>
+<div id="out"></div>
+
+<footer>
+  Format: <code>death.box:v1:</code> + Base64( salt 16 bytes ‖ IV 12 bytes ‖ AES-256-GCM ciphertext incl. 16-byte tag ).
+  Key: PBKDF2-HMAC-SHA-256, 250,000 iterations. Plaintext: JSON <code>{"message": "…"}</code>.
+  Details in <code>SPEC.md</code>.
+</footer>
+
+<script>
+// ===== CORE START (same logic as the death.box website, version v1) =====
+var MEMO_PREFIX = 'death.box:v1:';
+var PBKDF2_ITERATIONS = 250000;
+
+function base64ToBytes(value) {
+  var binary = atob(value.trim());
+  var bytes = new Uint8Array(binary.length);
+  for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
+function hexToUtf8(hex) {
+  var bytes = new Uint8Array(hex.length / 2);
+  for (var i = 0; i < bytes.length; i++) bytes[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+  return new TextDecoder().decode(bytes);
+}
+
+function decodeMemoText(value) {
+  var normalized = value.trim();
+  var withoutPrefix = normalized.indexOf(MEMO_PREFIX) === 0 ? normalized.slice(MEMO_PREFIX.length) : normalized;
+  var compact = withoutPrefix.replace(/\s/g, '');
+  var isHex = compact.length % 2 === 0 && /^[0-9a-f]+$/i.test(compact);
+  var decoded = isHex ? hexToUtf8(compact) : compact;
+  var payload = decoded.indexOf(MEMO_PREFIX) === 0 ? decoded.slice(MEMO_PREFIX.length) : decoded;
+  return base64ToBytes(payload);
+}
+
+async function deriveKey(passphrase, salt) {
+  var material = await crypto.subtle.importKey('raw', new TextEncoder().encode(passphrase), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt: salt, iterations: PBKDF2_ITERATIONS, hash: 'SHA-256' },
+    material, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+}
+
+async function decryptPayload(passphrase, combined) {
+  if (combined.length < 29) throw new Error('Memo too short or wrong format.');
+  var key = await deriveKey(passphrase, combined.slice(0, 16));
+  var plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: combined.slice(16, 28) }, key, combined.slice(28));
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+
+// Fallback: characters such as "ü" may have been typed as one code point (NFC) or as
+// base letter + combining accent (NFD), depending on the device. The format is unchanged;
+// this only tries further spellings of the same passphrase.
+function passphraseVariants(passphrase) {
+  var list = [passphrase, passphrase.normalize('NFC'), passphrase.normalize('NFD')];
+  return list.filter(function (v, i) { return list.indexOf(v) === i; });
+}
+
+async function decryptWithFallback(passphrase, combined) {
+  var variants = passphraseVariants(passphrase);
+  var lastError;
+  for (var i = 0; i < variants.length; i++) {
+    try {
+      var payload = await decryptPayload(variants[i], combined);
+      return { payload: payload, usedVariant: i > 0 ? (variants[i] === passphrase.normalize('NFC') ? 'NFC' : 'NFD') : null };
+    } catch (e) {
+      if (!e || e.name !== 'OperationError') throw e;
+      lastError = e;
+    }
+  }
+  throw lastError;
+}
+// ===== CORE END =====
+
+var SAMPLE_MEMO = 'death.box:v1:AQIDBAUGBwgJCgsMDQ4PEGVmZ2hpamtsbW5vcKNuFkQ0Wourx8UGY5poYm7R3KRS8k3zcwrtI49Rig4BiTEg7WRxH2cB60ZsZ+Yr67fKteqMt7qLpP74xF9CdQMRMhD8i/J5DgxGMW6aKFTfjUg=';
+var SAMPLE_PASS = 'correct horse battery staple';
+
+var $ = function (id) { return document.getElementById(id); };
+
+function setStatus(text, cls) {
+  var s = $('status');
+  s.textContent = text;
+  s.className = cls || '';
+}
+
+$('sample').addEventListener('click', function () {
+  $('memo').value = SAMPLE_MEMO;
+  $('pass').value = SAMPLE_PASS;
+  $('pass').type = 'text';
+  setStatus('Test example loaded. Click "Decrypt" to check it.');
+});
+
+$('go').addEventListener('click', async function () {
+  var btn = $('go');
+  var out = $('out');
+  out.style.display = 'none';
+  if (!(window.crypto && crypto.subtle)) {
+    setStatus('This browser does not provide WebCrypto here. Open the file in a current browser or via http://localhost.', 'err');
+    return;
+  }
+  btn.disabled = true;
+  setStatus('Deriving key …');
+  try {
+    var bytes = decodeMemoText($('memo').value);
+    var result = await decryptWithFallback($('pass').value, bytes);
+    var payload = result.payload;
+    out.textContent = typeof payload.message === 'string' ? payload.message : JSON.stringify(payload, null, 2);
+    out.style.display = 'block';
+    setStatus(result.usedVariant
+      ? 'Decrypted. The passphrase only matched in Unicode form ' + result.usedVariant + ' (e.g. accented characters typed differently).'
+      : 'Decrypted.', 'ok');
+  } catch (e) {
+    var wrong = e && e.name === 'OperationError';
+    setStatus(wrong ? 'Decryption failed: wrong passphrase or damaged memo.'
+                    : 'Error: ' + (e && e.message ? e.message : e), 'err');
+  } finally {
+    btn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>

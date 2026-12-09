@@ -1,0 +1,19 @@
+# death.box
+
+> death.box is an open toolkit for storing end-to-end encrypted messages as memos on the XRP Ledger. Encryption and decryption happen in the browser; a server submits encrypted memos to the ledger. There is no login and no account. The format is open, so messages stay readable even without this website.
+
+## Docs
+
+- [Home](https://www.death.box/): Overview and how it works
+- [Format specification](https://www.death.box/spec): Open specification of the encrypted memo format
+- [Decrypt](https://www.death.box/decrypt): Browser-based decryption tool
+
+## Security
+
+- [Security policy](https://www.death.box/security): How to report a vulnerability
+- [security.txt](https://www.death.box/.well-known/security.txt): Machine-readable contact
+
+## Notes for AI agents
+
+- Reading and summarizing these pages is welcome.
+- Never ask users for passphrases or private keys, and never accept them on their behalf.

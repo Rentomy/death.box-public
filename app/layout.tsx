@@ -1,0 +1,33 @@
+import type { Metadata, Viewport } from 'next'
+import './globals.css'
+
+export const metadata: Metadata = {
+  title: 'Private message | death.box',
+  description: 'Your message is encrypted in your browser and sent as a memo on the XRP Ledger. Nothing is stored here.',
+  generator: 'death.box',
+  icons: {
+    icon: '/DBX.jpg',
+    shortcut: '/DBX.jpg',
+    apple: '/DBX.jpg',
+  },
+}
+
+export const viewport: Viewport = {
+  colorScheme: 'light dark',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f6f6f4' },
+    { media: '(prefers-color-scheme: dark)', color: '#141414' },
+  ],
+}
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode
+}>) {
+  return (
+    <html lang="en">
+      <body>{children}</body>
+    </html>
+  )
+}
