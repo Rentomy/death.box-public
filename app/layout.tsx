@@ -6,9 +6,9 @@ export const metadata: Metadata = {
   description: 'Your message is encrypted in your browser and sent as a memo on the XRP Ledger. Nothing is stored here.',
   generator: 'death.box',
   icons: {
-    icon: '/DBX.jpg',
-    shortcut: '/DBX.jpg',
-    apple: '/DBX.jpg',
+    icon: [{ url: '/dbx-logo.png', type: 'image/png', sizes: '1200x1200' }],
+    shortcut: '/dbx-logo.png',
+    apple: [{ url: '/dbx-logo.png', type: 'image/png', sizes: '1200x1200' }],
   },
 }
 
