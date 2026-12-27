@@ -1,6 +1,5 @@
 'use client'
 
-import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
@@ -17,12 +16,12 @@ export default function SiteHeader({ onHome }: { onHome?: () => void }) {
     <header className="site-header">
       {onHome ? (
         <button className="brand" type="button" onClick={onHome} aria-label="Go to home">
-          <Image src="/dbx-logo.png" alt="" width={22} height={22} />
+          <span className="brand-logo" aria-hidden="true" />
           <span>death.box</span>
         </button>
       ) : (
         <Link className="brand" href="/">
-          <Image src="/dbx-logo.png" alt="" width={22} height={22} />
+          <span className="brand-logo" aria-hidden="true" />
           <span>death.box</span>
         </Link>
       )}
