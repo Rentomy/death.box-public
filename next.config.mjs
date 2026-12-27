@@ -9,26 +9,26 @@ const staticPageScriptHashes = [
   '3gJ3+uMixsm9y+0BKAK1TPtCgppCN+WNcKrNykEY+cQ=',
   'OBTN3RiyCV4Bq7dFqZ5a2pAXjnCcCYeTJMO2I/LYKeo=',
   '9sKcPsv5Sw7FzZI6bm9oG84U3JclPdzfptbEEMcQq8g=',
-  'FxfgHICb0XdO5N7Fe1j6EyGibLNyJ5pgCqp5JPh+SoA=',
+  'LUaIYP7vTPngnsYXZAMhBzysVYjTScgGxLbzolAMHMg=',
   '+uFXd8xpnHL+2LJ/mL2rjg9x9AEgsjp48lVHtEZlk4A=',
   'ZUp1FyONnyxAt1jXNwNsxGjtwal+Y96ZkL3DRmw/Lnc=',
   'yXYvoLu+d9T+gt8GXctMnV7tN/qU7MAINQDnSWr2K34=',
   'rIlr7kmHy7Hnt3KJIouCpYKVuPvqjRNn5FXvZPnaNxE=',
   '2sWaU5z3Lllcj/av5EQcTIwXxE5yYwXWfOJ6Wiwisv0=',
   '5haH2z1rFb8pLUzl4SkM+JdlsGUqu0SZeltClEM7/EI=',
-  'umSDRWNZCgK24WYDiIsZ3wfK1Fvw4OXE770AbKUIgck=',
+  '48nqtdhCqxTWGxHtZ0rp5dD078GTZ/8NusEYsDasT94=',
   'RzyHBzDM7nIXEv8LUYttY0So7RcsleBF9awl4dxffhM=',
   '1NQgo2VY+pUDjw+anIIWqU8rCCoJ7hRDdjsIa0eblY0=',
   'b8mzMajwOdtG4rxSUOfMYx42aLC2TTyGh/F53HaQ6D4=',
   '4GEYbZplshl2AvmGwfZOHpqMEXIejcrN09X+T+jSpW8=',
   'xt6gm4hxCyOkIg8vtkwtkmRUNRxiMZdW0taX2ZlboZE=',
   'wr020mjj9RcLZZQB2GUWhUk/gCush3S4YNt1Z4RvTXo=',
-  'QQwsiNuSm2YBX/RdeY2yNGb8D0a8JH/Q2+P85fXA5rA=',
+  '9DirefFu2eVlhBq+iesMEjC39sJwKUe3d2uwRMPQv50=',
   'KgyOtWnVg4xZxRfSQnXWp8d7sG9DTK0RksEHpqX8LWE=',
   'KYNoVS2bZhv7G3d7qKo/HvJuEmZgKUS5h2V1UZZ5gsg=',
   '6i7qAfZazAnBBARlaVsivlRmO7elYM14GqHJfbHUkgY=',
   'xxBbgQOI7Gvs8fvPoLQfrU/XbDIecdKpuvwCy8CnehA=',
-  'D259Etpq/oNv88uoye/l6PV4Rr+kogW5PS82hEGYK8w=',
+  'qRxFZzn0W46Tmoi0DbzACSgMlgFIO8LwswN9StIMbUU=',
   'FJ6D+4BA35vX8pD7JxEmE3mQ/M5Bfzd30VhQqxnj1h0=',
   'yl9teF2Z+Pj5Nm6qoUZjafU7OuiSzcmVHMqQrOFO+8Q=',
   'KLE5SpVOdlXPePPa0rt9jH1NINiB6z/qr0L21wqB3TQ=',
@@ -60,7 +60,7 @@ function listFiles(directory) {
   })
 }
 
-const buildInputs = [...listFiles('app'), ...listFiles('lib'), 'package.json', 'pnpm-lock.yaml'].sort()
+const buildInputs = [...listFiles('app'), ...listFiles('lib'), 'pnpm-lock.yaml'].sort()
 
 const nextConfig = {
   // Stable per source version so static CSP hashes remain reproducible across builds.
