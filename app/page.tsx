@@ -125,7 +125,7 @@ export default function Page() {
         <button type="button" className="secondary" onClick={copyCipher}>{copied ? 'Copied' : 'Copy'}</button>
       </div>}
       {sendHash && <div className="send-result-row">
-        <div className="send-result" aria-label="Transaction confirmation"><a href={`https://livenet.xrpl.org/transactions/${sendHash}`} target="_blank" rel="noreferrer">{sendHash}</a></div>
+        <div className="send-result" aria-label="Transaction confirmation"><a href={`https://livenet.xrpl.org/transactions/${encodeURIComponent(sendHash)}`} target="_blank" rel="noreferrer">{sendHash}</a></div>
         <button type="button" className="secondary" onClick={copyTransactionHash}>{copiedHash ? 'Copied' : 'Copy hash'}</button>
       </div>}
       <nav className="resource-links" aria-label="Open format resources">
