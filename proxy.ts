@@ -14,7 +14,7 @@ function buildContentSecurityPolicy(nonce: string) {
     "base-uri 'self'",
     "form-action 'self'",
     "frame-src 'self'",
-    "frame-ancestors 'self'",
+    "frame-ancestors 'none'",
     "manifest-src 'self'",
     "media-src 'none'",
     "worker-src 'self'",
