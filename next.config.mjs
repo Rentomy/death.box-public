@@ -1,4 +1,6 @@
 /** @type {import('next').NextConfig} */
+const offlineToolCsp = "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"
+
 const nextConfig = {
   images: {
     unoptimized: true,
@@ -13,20 +15,23 @@ const nextConfig = {
         { key: 'Link', value: '</llms.txt>; rel="describedby"; type="text/plain", </downloads/SPEC.md>; rel="describedby"; type="text/markdown"' },
       ],
     }, {
-      source: '/:path(decrypt|spec)?',
-      headers: [
-        { key: 'Vary', value: 'Accept, RSC, Next-Router-State-Tree, Next-Router-Prefetch, Next-Router-Segment-Prefetch' },
-        { key: 'Cache-Control', value: 'private, no-store' },
-      ],
+      source: '/downloads/decrypt.html',
+      headers: [{ key: 'Content-Security-Policy', value: offlineToolCsp }],
+    }, {
+      source: '/deathbox-decrypt.html',
+      headers: [{ key: 'Content-Security-Policy', value: offlineToolCsp }],
     }, {
       source: '/(.*)',
       headers: [
         { key: 'X-Content-Type-Options', value: 'nosniff' },
         { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
         { key: 'Strict-Transport-Security', value: 'max-age=63072000' },
-        { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+        { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=()' },
         { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
-        { key: 'Content-Security-Policy-Report-Only', value: "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://xrplcluster.com wss://xrplcluster.com https://livenet.xrpl.org; font-src 'self' data:;" },
+        { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+        { key: 'Cross-Origin-Resource-Policy', value: 'same-origin' },
+        { key: 'X-Permitted-Cross-Domain-Policies', value: 'none' },
+        { key: 'X-DNS-Prefetch-Control', value: 'off' },
       ],
     }]
   },

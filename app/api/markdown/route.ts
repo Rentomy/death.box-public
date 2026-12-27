@@ -19,6 +19,9 @@ export async function GET(request: Request) {
       headers: {
         'Content-Type': 'text/markdown; charset=utf-8',
         'Cache-Control': 'private, no-store',
+        'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
+        'X-Content-Type-Options': 'nosniff',
+        'Referrer-Policy': 'no-referrer',
         Vary: 'Accept',
       },
     })

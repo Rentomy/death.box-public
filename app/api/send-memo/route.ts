@@ -15,8 +15,12 @@ function createRateLimiter() {
 const MEMO_PREFIX = 'death.box:v1:'
 const MIN_MEMO_AMOUNT_DROPS = '1'
 const MAX_MEMO_LENGTH = 10000
+const MAX_CIPHERTEXT_BYTES = 7500
+const MIN_CIPHERTEXT_BYTES = 29
+const BASE64_CIPHERTEXT_PATTERN = /^[A-Za-z0-9+/]+={0,2}$/
 const MAX_DESTINATION_LENGTH = 35
 const MAX_REQUEST_BODY_BYTES = 20_000
+
 function getTrustedOrigins(requestUrl: URL) {
   const origins = new Set([requestUrl.origin])
   for (const value of [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL, process.env.VERCEL_PROJECT_PRODUCTION_URL]) {
@@ -39,6 +43,21 @@ function toHex(value: string) {
   return Array.from(new TextEncoder().encode(value), (byte) => byte.toString(16).padStart(2, '0')).join('').toUpperCase()
 }
 
+function isValidCiphertext(value: string) {
+  if (!value.startsWith(MEMO_PREFIX)) return false
+  const encoded = value.slice(MEMO_PREFIX.length)
+  if (encoded.length === 0 || encoded.length % 4 !== 0 || !BASE64_CIPHERTEXT_PATTERN.test(encoded)) return false
+  const bytes = Buffer.from(encoded, 'base64')
+  if (bytes.length < MIN_CIPHERTEXT_BYTES || bytes.length > MAX_CIPHERTEXT_BYTES) return false
+  return bytes.toString('base64') === encoded
+}
+
+function getClientKey(request: Request) {
+  const forwarded = request.headers.get('x-vercel-forwarded-for') ?? request.headers.get('x-real-ip') ?? request.headers.get('x-forwarded-for') ?? ''
+  const first = forwarded.split(',')[0]?.trim() ?? ''
+  return first.slice(0, 64) || 'unknown'
+}
+
 export async function POST(request: Request) {
   let client: Client | null = null
 
@@ -56,7 +75,7 @@ export async function POST(request: Request) {
     const sameOrigin = origin ? trustedOrigins.has(origin) : trustedOrigins.has(refererOrigin)
     if (!sameOrigin) return noStoreJson({ error: 'Cross-origin requests are not allowed.' }, 403)
 
-    const clientKey = request.headers.get('x-real-ip')?.trim() || 'unknown'
+    const clientKey = getClientKey(request)
     let rateLimitResult
     try {
       rateLimitResult = await createRateLimiter().limit(clientKey)
@@ -89,15 +108,20 @@ export async function POST(request: Request) {
     const ciphertext = typeof rawCiphertext === 'string' ? rawCiphertext.trim() : ''
 
     if (destination.length > MAX_DESTINATION_LENGTH || !isValidAddress(destination)) return NextResponse.json({ error: 'Invalid XRPL destination address.' }, { status: 400 })
-    if (!ciphertext.startsWith(MEMO_PREFIX)) return NextResponse.json({ error: 'Invalid death.box memo format.' }, { status: 400 })
     if (ciphertext.length > MAX_MEMO_LENGTH) return NextResponse.json({ error: 'Memo is too large.' }, { status: 400 })
+    if (!isValidCiphertext(ciphertext)) return NextResponse.json({ error: 'Invalid death.box memo format.' }, { status: 400 })
 
     const seed = process.env.DEATHBOX_MEMO_WALLET_SEED
     if (!seed) throw new Error('Wallet server configuration is missing.')
-    const wallet = Wallet.fromSeed(seed)
+    let wallet: Wallet
+    try {
+      wallet = Wallet.fromSeed(seed)
+    } catch {
+      throw new Error('Wallet server configuration is invalid.')
+    }
     if (wallet.address === destination) return NextResponse.json({ error: 'Destination cannot be the memo wallet.' }, { status: 400 })
 
-    client = new Client(XRPL_URL)
+    client = new Client(XRPL_URL, { connectionTimeout: 10_000, timeout: 20_000 })
     await client.connect()
     const prepared = await client.autofill({
       TransactionType: 'Payment',

@@ -192,7 +192,7 @@ export default function AddressLookup() {
               <p className="lookup-meta">
                 <time>{item.date}</time>
                 {' · '}
-                <a href={`https://livenet.xrpl.org/transactions/${item.hash}`} target="_blank" rel="noreferrer">View transaction</a>
+                <a href={`https://livenet.xrpl.org/transactions/${encodeURIComponent(item.hash)}`} target="_blank" rel="noreferrer">View transaction</a>
               </p>
             </article>
           ))}
