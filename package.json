@@ -7,7 +7,6 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "verify:csp": "node scripts/verify-static-csp.mjs",
     "test": "vitest run"
   },
   "dependencies": {
