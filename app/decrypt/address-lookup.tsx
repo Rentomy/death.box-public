@@ -139,9 +139,9 @@ export default function AddressLookup() {
   }
 
   return (
-    <section className="address-lookup" aria-labelledby="address-lookup-heading">
+    <section className="address-lookup panel" aria-labelledby="address-lookup-heading">
       <h2 id="address-lookup-heading">Find messages by destination address</h2>
-      <p className="lookup-description">The destination address is queried directly on the public XRPL. Matching messages are decrypted in this browser; your passphrase never leaves it.</p>
+      <p className="panel-description">The destination address is queried directly on the public XRPL. Matching messages are decrypted in this browser; your passphrase never leaves it.</p>
       <form onSubmit={handleSubmit} aria-busy={isSearching}>
         <div className="field">
           <label htmlFor="lookup-address">Destination address</label>

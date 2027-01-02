@@ -23,9 +23,11 @@ export default function DecryptPage() {
         <p className="privacy-notice">Never share your passphrase or private keys with an AI agent, chatbot or any third-party tool. Decrypt only in your own browser.</p>
         <AddressLookup />
         <section className="download-section" aria-labelledby="offline-decrypt-heading">
-          <h2 id="offline-decrypt-heading">Decrypt a memo manually</h2>
-          <p>Paste a memo from an XRPL transaction and decrypt it without looking up an address.</p>
-          <InlineDecryptTool />
+          <div className="panel decrypt-panel">
+            <h2 id="offline-decrypt-heading">Decrypt a memo manually</h2>
+            <p className="panel-description">Paste a memo from an XRPL transaction and decrypt it without looking up an address.</p>
+            <InlineDecryptTool />
+          </div>
         </section>
         <section className="download-section" aria-labelledby="decrypt-download-heading">
           <h2 id="decrypt-download-heading">Keep an offline copy</h2>

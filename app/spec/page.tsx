@@ -26,7 +26,7 @@ export default async function SpecPage() {
         <p className="lead">This specification is enough to decrypt death.box messages without the death.box website.</p>
         <section className="download-section" aria-labelledby="spec-download-heading">
           <h2 id="spec-download-heading">Download</h2>
-          <a className="secondary download-button" href="/downloads/SPEC.md" download>Download SPEC.md</a>
+          <a className="primary download-button" href="/downloads/SPEC.md" download>Download SPEC.md</a>
           <DownloadHash filename="SPEC.md" hash={specHash} />
         </section>
         <article className="markdown-body">

@@ -70,13 +70,14 @@ export default function Page() {
   }
 
   const visibleStatus = step >= 4 ? status.send : status.encrypt
-  return <div className="page-shell home-shell">
+  return <div className="page-shell">
     <SiteHeader />
-    <main className="page-content send-tool">
+    <main className="page-content">
       <h1>Private message</h1>
       <p className="lead">Your message is encrypted in your browser and sent as a memo on the XRP Ledger. Nothing is stored here.</p>
-      <p className="send-step" aria-live="polite">Step {currentStep} of {totalSteps}</p>
-      <form className="step-screen send-form" onSubmit={(event) => event.preventDefault()}>
+      <div className="panel send-panel">
+        <p className="send-step" aria-live="polite">Step {currentStep} of {totalSteps}</p>
+        <form className="send-form" onSubmit={(event) => event.preventDefault()}>
         {step === 0 && <>
           <Field label="Message" htmlFor="message">
             <textarea id="message" autoFocus value={message} onChange={(event) => setMessage(event.target.value)} rows={7} placeholder="Write your message" />
@@ -119,15 +120,16 @@ export default function Page() {
           </div>
         </>}
       </form>
-      <Status text={visibleStatus} />
-      {cipherResult && <div className="send-result-row">
-        <div className="send-result" aria-label="Encrypted memo"><code>{cipherResult}</code></div>
-        <button type="button" className="secondary" onClick={copyCipher}>{copied ? 'Copied' : 'Copy'}</button>
-      </div>}
-      {sendHash && <div className="send-result-row">
-        <div className="send-result" aria-label="Transaction confirmation"><a href={`https://livenet.xrpl.org/transactions/${encodeURIComponent(sendHash)}`} target="_blank" rel="noreferrer">{sendHash}</a></div>
-        <button type="button" className="secondary" onClick={copyTransactionHash}>{copiedHash ? 'Copied' : 'Copy hash'}</button>
-      </div>}
+        <Status text={visibleStatus} />
+        {cipherResult && <div className="send-result-row">
+          <div className="send-result" aria-label="Encrypted memo"><code>{cipherResult}</code></div>
+          <button type="button" className="secondary" onClick={copyCipher}>{copied ? 'Copied' : 'Copy'}</button>
+        </div>}
+        {sendHash && <div className="send-result-row">
+          <div className="send-result" aria-label="Transaction confirmation"><a href={`https://livenet.xrpl.org/transactions/${encodeURIComponent(sendHash)}`} target="_blank" rel="noreferrer">{sendHash}</a></div>
+          <button type="button" className="secondary" onClick={copyTransactionHash}>{copiedHash ? 'Copied' : 'Copy hash'}</button>
+        </div>}
+      </div>
       <nav className="resource-links" aria-label="Open format resources">
         <Link href="/decrypt">Decrypt tool</Link>
         <Link href="/spec">Format specification</Link>

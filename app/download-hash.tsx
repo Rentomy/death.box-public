@@ -16,10 +16,12 @@ export default function DownloadHash({ filename, hash }: { filename: string; has
 
   return (
     <div className="hash-download">
-      <code className="hash-value">{hash}</code>
-      <button className="secondary" type="button" onClick={copyHash} aria-label={`Copy ${filename} SHA-256 hash`}>
-        Copy hash
-      </button>
+      <div className="hash-row">
+        <code className="hash-value">{hash}</code>
+        <button className="secondary" type="button" onClick={copyHash} aria-label={`Copy ${filename} SHA-256 hash`}>
+          Copy hash
+        </button>
+      </div>
       <span className="copy-status" role="status" aria-live="polite">{message}</span>
     </div>
   )
