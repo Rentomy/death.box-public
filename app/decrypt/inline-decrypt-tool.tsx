@@ -46,6 +46,8 @@ export default function InlineDecryptTool() {
         inlineStyles.textContent = `
           body { max-width: none; padding: 0; }
           h1, p.lead, footer { display: none; }
+          body > label:first-of-type { margin-top: 0; }
+          #status:empty { margin-top: 0; min-height: 0; }
         `
         frameDocument.head.append(inlineStyles)
       }
