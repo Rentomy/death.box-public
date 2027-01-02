@@ -13,15 +13,20 @@ export default function InlineDecryptTool() {
     let observedDocument: Document | null = null
     let heightFrame: number | undefined
 
-    const resizeFrame = () => {
-      heightFrame = undefined
-      const frameDocument = frame.contentDocument
-      if (!frameDocument?.body) return
-      const height = `${frameDocument.documentElement.scrollHeight}px`
-      // Only touch the DOM when the content height actually changes, and do it
-      // outside the ResizeObserver callback so it cannot re-trigger itself in
-      // the same delivery cycle.
-      if (frame.style.height !== height) frame.style.height = height
+const resizeFrame = () => {
+  heightFrame = undefined
+  const frameDocument = frame.contentDocument
+  if (!frameDocument?.body) return
+
+  // Verhindert, dass ein vorheriges 100vh-Layout die Messung verfälscht
+  const bodyRect = frameDocument.body.getBoundingClientRect()
+  const contentHeight = Math.ceil(
+    Math.max(frameDocument.body.scrollHeight, bodyRect.height)
+  )
+
+  const height = `${contentHeight}px`
+  if (frame.style.height !== height) {
+    frame.style.height = height
     }
 
     const scheduleResize = () => {
