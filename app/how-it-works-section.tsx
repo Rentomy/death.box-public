@@ -14,7 +14,7 @@ export function HowItWorksContent({ showTitle = true }: { showTitle?: boolean })
       </ol>
 
       <h2>What is visible on the ledger</h2>
-      <div className="how-it-works-table-scroll">
+      <div className="table-scroll" role="region" aria-label="What is visible on the ledger" tabIndex={0}>
         <table>
           <thead><tr><th>Protected</th><th>Public and permanent</th></tr></thead>
           <tbody>
@@ -43,7 +43,7 @@ export default function HowItWorksSection() {
     <details id="how-it-works" className="how-it-works">
       <summary>How it works</summary>
       <div className="how-it-works-content">
-        <HowItWorksContent />
+        <HowItWorksContent showTitle={false} />
       </div>
     </details>
   )

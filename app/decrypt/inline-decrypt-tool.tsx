@@ -44,10 +44,16 @@ export default function InlineDecryptTool() {
         const inlineStyles = document.createElement('style')
         inlineStyles.id = 'inline-decrypt-styles'
         inlineStyles.textContent = `
+          html { background: var(--field); }
           body { max-width: none; padding: 0; }
           h1, p.lead, footer { display: none; }
+          label { margin: 1rem 0 .35rem; }
           body > label:first-of-type { margin-top: 0; }
+          textarea { line-height: 1.45; }
+          .row { gap: .65rem; }
+          #status { margin-top: 1rem; }
           #status:empty { margin-top: 0; min-height: 0; }
+          #out { margin-top: .75rem; }
         `
         frameDocument.head.append(inlineStyles)
       }
