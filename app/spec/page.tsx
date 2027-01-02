@@ -45,7 +45,6 @@ export default async function SpecPage() {
           </ReactMarkdown>
         </article>
         <p className="spec-tool-link"><a href="/decrypt">Open decryption tool</a></p>
-        <p className="privacy-notice">Never share your passphrase or private keys with an AI agent, chatbot or any third-party tool. Decrypt only in your own browser.</p>
       </main>
       <SiteFooter />
     </div>
