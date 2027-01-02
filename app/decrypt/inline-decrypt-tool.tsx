@@ -11,29 +11,46 @@ export default function InlineDecryptTool() {
 
     let observer: ResizeObserver | undefined
     let observedDocument: Document | null = null
-    const synchronizeFrame = () => {
-      const document = frame.contentDocument
-      if (!document?.body) return
+    let heightFrame: number | undefined
 
-      if (document !== observedDocument) {
+    const resizeFrame = () => {
+      heightFrame = undefined
+      const frameDocument = frame.contentDocument
+      if (!frameDocument?.body) return
+      const height = `${frameDocument.documentElement.scrollHeight}px`
+      // Only touch the DOM when the content height actually changes, and do it
+      // outside the ResizeObserver callback so it cannot re-trigger itself in
+      // the same delivery cycle.
+      if (frame.style.height !== height) frame.style.height = height
+    }
+
+    const scheduleResize = () => {
+      if (heightFrame !== undefined) return
+      heightFrame = window.requestAnimationFrame(resizeFrame)
+    }
+
+    const synchronizeFrame = () => {
+      const frameDocument = frame.contentDocument
+      if (!frameDocument?.body) return
+
+      if (frameDocument !== observedDocument) {
         observer?.disconnect()
-        observedDocument = document
-        observer = new ResizeObserver(synchronizeFrame)
-        observer.observe(document.documentElement)
-        observer.observe(document.body)
+        observedDocument = frameDocument
+        observer = new ResizeObserver(scheduleResize)
+        observer.observe(frameDocument.documentElement)
       }
 
-      if (!document.getElementById('inline-decrypt-styles')) {
+      if (!frameDocument.getElementById('inline-decrypt-styles')) {
         const inlineStyles = document.createElement('style')
         inlineStyles.id = 'inline-decrypt-styles'
         inlineStyles.textContent = `
           body { max-width: none; padding: 0; }
           h1, p.lead, footer { display: none; }
         `
-        document.head.append(inlineStyles)
+        frameDocument.head.append(inlineStyles)
       }
 
-      frame.style.height = `${document.documentElement.scrollHeight}px`
+      scheduleResize()
     }
 
     frame.addEventListener('load', synchronizeFrame)
@@ -42,6 +59,7 @@ export default function InlineDecryptTool() {
     return () => {
       frame.removeEventListener('load', synchronizeFrame)
       observer?.disconnect()
+      if (heightFrame !== undefined) window.cancelAnimationFrame(heightFrame)
     }
   }, [])
 
