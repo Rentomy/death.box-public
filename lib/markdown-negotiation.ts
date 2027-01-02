@@ -1,4 +1,4 @@
-export const markdownPagePaths = ['/', '/decrypt', '/spec'] as const
+export const markdownPagePaths = ['/', '/decrypt', '/how-it-works', '/spec'] as const
 
 export function acceptsMarkdown(accept: string | null): boolean {
   if (!accept) return false

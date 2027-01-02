@@ -14,7 +14,7 @@ export async function GET(request: Request) {
   try {
     const markdown = path === '/spec'
       ? await readFile(join(process.cwd(), 'public/downloads/SPEC.md'), 'utf8')
-      : markdownPages[path as '/' | '/decrypt']
+      : markdownPages[path as keyof typeof markdownPages]
     return new Response(markdown, {
       headers: {
         'Content-Type': 'text/markdown; charset=utf-8',

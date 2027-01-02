@@ -5,6 +5,7 @@
 ## Docs
 
 - [Home](https://www.death.box/): Overview and how it works
+- [How it works](https://www.death.box/how-it-works): How messages are encrypted, submitted and retrieved
 - [Format specification](https://www.death.box/spec): Open specification of the encrypted memo format
 - [Decrypt](https://www.death.box/decrypt): Browser-based decryption tool
 - [Source code](https://github.com/Rentomy/death.box-public): Public repository snapshot

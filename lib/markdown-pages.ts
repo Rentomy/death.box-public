@@ -1,11 +1,4 @@
-export const markdownPages: Record<'/' | '/decrypt', string> = {
-  '/': `# Private message
-
-Your message is encrypted in your browser and sent as a memo on the XRP Ledger. Nothing is stored here.
-
-## How it works
-
-death.box encrypts a message in the browser and publishes the ciphertext as a memo on an XRP Ledger (XRPL) payment to an address you choose. You can use your own address to keep a note for yourself, or an address belonging to another person, wallet, or entity. The message text is protected. Transaction metadata is public.
+const howItWorksBody = `death.box encrypts a message in the browser and publishes the ciphertext as a memo on an XRP Ledger (XRPL) payment to an address you choose. You can use your own address to keep a note for yourself, or an address belonging to another person, wallet, or entity. The message text is protected. Transaction metadata is public.
 
 You can also copy the encrypted text and share it through a conventional messaging app instead. Share the passphrase separately through a secure channel so the recipient can decrypt it.
 
@@ -33,7 +26,19 @@ XRPL transactions are public and permanent. Encryption protects the message text
 - A lost passphrase cannot be recovered. Anyone who has both the ciphertext and the passphrase can read the message.
 - Sending is paid by the death.box sender account (1-drop payment plus network fee).
 - The format is open. See the [format specification](/spec) and the [decrypt tool](/decrypt) to read messages without this website.
-`,
+`
+
+export const markdownPages: Record<'/' | '/how-it-works' | '/decrypt', string> = {
+  '/': `# Private message
+
+Your message is encrypted in your browser and sent as a memo on the XRP Ledger. Nothing is stored here.
+
+## How it works
+
+${howItWorksBody}`,
+  '/how-it-works': `# How it works
+
+${howItWorksBody}`,
   '/decrypt': `# Decrypt a death.box message
 
 Find messages sent to an XRPL address, or paste an encrypted memo below. Your passphrase stays in this browser.

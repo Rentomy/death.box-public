@@ -7,7 +7,7 @@ export default function SiteFooter() {
         <Link href="/">death.box · XRPL memo toolkit</Link>
         <Link href="/decrypt">Decrypt</Link>
         <Link href="/spec">Spec</Link>
-        <Link href="/#how-it-works">How it works</Link>
+        <Link href="/how-it-works">How it works</Link>
         <Link href="/security">Security</Link>
         <a href="https://github.com/Rentomy/death.box-public">GitHub</a>
       </div>
