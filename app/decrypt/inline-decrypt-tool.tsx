@@ -13,20 +13,20 @@ export default function InlineDecryptTool() {
     let observedDocument: Document | null = null
     let heightFrame: number | undefined
 
-const resizeFrame = () => {
-  heightFrame = undefined
-  const frameDocument = frame.contentDocument
-  if (!frameDocument?.body) return
+    const resizeFrame = () => {
+      heightFrame = undefined
+      const frameDocument = frame.contentDocument
+      if (!frameDocument?.body) return
 
-  // Verhindert, dass ein vorheriges 100vh-Layout die Messung verfälscht
-  const bodyRect = frameDocument.body.getBoundingClientRect()
-  const contentHeight = Math.ceil(
-    Math.max(frameDocument.body.scrollHeight, bodyRect.height)
-  )
+      const bodyRect = frameDocument.body.getBoundingClientRect()
+      const contentHeight = Math.ceil(
+        Math.max(frameDocument.body.scrollHeight, bodyRect.height)
+      )
 
-  const height = `${contentHeight}px`
-  if (frame.style.height !== height) {
-    frame.style.height = height
+      const height = `${contentHeight}px`
+      if (frame.style.height !== height) {
+        frame.style.height = height
+      }
     }
 
     const scheduleResize = () => {
@@ -50,6 +50,7 @@ const resizeFrame = () => {
         inlineStyles.id = 'inline-decrypt-styles'
         inlineStyles.textContent = `
           html { background: var(--field); }
+          html, body { height: auto; min-height: 0; }
           body { max-width: none; padding: 0; }
           h1, p.lead, footer { display: none; }
           label { margin: 1rem 0 .35rem; }
